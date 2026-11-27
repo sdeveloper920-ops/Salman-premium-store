@@ -7,11 +7,15 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import func
 
 load_dotenv()
-app = Flask(__name__)
-app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'local-only-change-me')
-db_url = os.getenv('DATABASE_URL', 'sqlite:///salman_store.db')
+db_url = os.getenv('DATABASE_URL', '').strip().strip('"').strip("'")
+
+if not db_url:
+    raise RuntimeError("DATABASE_URL is missing")
+
 if db_url.startswith('mysql://'):
     db_url = db_url.replace('mysql://', 'mysql+pymysql://', 1)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = db_url
 app.config['SQLALCHEMY_DATABASE_URI'] = db_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
